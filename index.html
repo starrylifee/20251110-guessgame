@@ -4,9 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>수학 양감 어림 게임</title>
-    <link rel="icon" href="/favicon.ico" sizes="any">
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="수학 양감 어림 게임">
     <meta property="og:title" content="수학 양감 어림 게임">
@@ -16,646 +16,427 @@
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
     <meta name="twitter:card" content="summary_large_image">
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: 'Noto Sans KR', sans-serif;
-            touch-action: manipulation;
-            transition: background-color 0.5s ease;
+        *{box-sizing:border-box}
+        [hidden]{display:none!important}
+        :root{--ink:#162d49;--muted:#506881;--accent:#2059cc;--wash:#e8f0ff;--line:#d9e2ec}
+        [data-game=angle]{--accent:#087459;--wash:#def6ec}
+        [data-game=area]{--accent:#b94613;--wash:#ffeddb}
+        body{margin:0;color:var(--ink);background-color:#f4f8fd;background-image:radial-gradient(#d7e1ee .95px,transparent 1px);background-size:22px 22px;font:700 clamp(18px,1.42vw,28px)/1.4 Pretendard,"Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.035em;word-break:keep-all}
+        main{min-height:100dvh;display:grid;place-items:center;padding:20px}
+        section{width:min(100%,46em);text-align:center;min-width:0}
+        button,input{font:inherit;color:inherit;letter-spacing:inherit}
+        button{cursor:pointer;border:0;background:var(--wash);border-radius:14px;min-height:48px;padding:.6em 1em;touch-action:manipulation}
+        button:active{transform:translateY(2px)}
+        :focus-visible{outline:3px solid #1253b0;outline-offset:3px}
+        h1,h2,p{margin:0}
+        h1{font-size:clamp(32px,4.3vw,76px);letter-spacing:-.045em;word-spacing:.035em;line-height:1.2}
+        h1 span{color:#2059cc}
+        .modes{display:grid;grid-template-columns:repeat(3,1fr);gap:1em;margin:2.3em 0 2em}
+        .game-mode-btn,.board,#end-screen{background:#fff;border:1px solid var(--line);border-radius:24px;box-shadow:0 5px 0 #dfe8f3,0 12px 38px #2e558010}
+        .game-mode-btn{display:grid;place-items:center;gap:.8em;font-size:1.45em;padding:1.5em .4em 1.15em;color:var(--accent);transition:transform .15s}
+        svg{display:block;width:100%;overflow:visible}
+        .game-mode-btn svg{width:6em;max-width:85%;color:var(--accent)}
+        .game-mode-btn[data-mode=angle]{--accent:#087459;--wash:#def6ec}
+        .game-mode-btn[data-mode=area]{--accent:#b94613;--wash:#ffeddb}
+        @media(hover:hover){.game-mode-btn:hover{border-color:var(--accent);transform:translateY(-4px)}button:not(:disabled):hover{filter:brightness(.96)}}
+        header,.status,form,#result-section,.downloads{display:flex;align-items:center;justify-content:center;gap:.75em}
+        header{justify-content:space-between;margin-bottom:.75em}
+        header h2{display:flex;align-items:center;gap:.45em;font-size:1.55em}
+        #back-to-menu{background:white;padding:0;width:1.9em;min-width:48px;height:1.9em;border:1px solid var(--line);font-size:1.15em}
+        .status{color:var(--muted)}
+        #points{color:var(--accent);min-width:3.5em;text-align:right}
+        .track{display:flex;gap:5px;margin-bottom:1em}
+        .track i{flex:1;background:#d9e2ed;height:8px;border-radius:9px}
+        .track .past{background:var(--accent)}
+        .track .current{background:var(--accent);opacity:.48}
+        .board{padding:1em 1.4em 1.3em}
+        #problem-display{display:grid;place-items:center;min-height:0;height:clamp(195px,min(43dvh,29vw),460px);font-variant-numeric:tabular-nums}
+        #problem-display svg{height:100%;min-height:0;overflow:hidden}
+        #problem-display text{font-family:inherit;font-size:26px;font-weight:bold;letter-spacing:-.03em}
+        #problem-display .target{fill:var(--accent);font-size:32px}
+        #live-feedback{display:flex;align-items:center;justify-content:center;gap:.7em;min-height:2.5em;color:var(--muted);border-top:1px solid #e4ebf1;padding:.6em 0}
+        #chances-left{color:var(--accent);font-size:.82em;letter-spacing:.1em}
+        #feedback-hint{font-size:1.15em}
+        #input-answer-area{font-size:1.23em}
+        input{background:white;border:2px solid #bac9da;border-radius:12px;text-align:center;padding:.5em;width:5.8em;min-height:48px}
+        input:focus{border-color:var(--accent)}
+        .main{background:var(--accent);color:white;min-width:5.4em}
+        #multiple-choice-options{display:grid;grid-template-columns:repeat(5,1fr);gap:.5em}
+        #multiple-choice-options[inert]{visibility:hidden}
+        #multiple-choice-options.six{grid-template-columns:repeat(3,1fr)}
+        #multiple-choice-options button{padding:.48em .2em;color:var(--accent);font-size:1.08em}
+        #multiple-choice-options button:disabled{text-decoration:line-through;background:#eff1f3;color:#778492;cursor:default}
+        #result-section{justify-content:space-between;text-align:left;border-top:1px solid var(--line);padding-top:1em}
+        #correct-answer{font-size:1.55em;line-height:1.3;color:var(--accent)}
+        #difference{color:var(--muted);margin-top:.2em}
+        #next-problem{font-size:1.12em}
+        .moving{animation:float 3.8s ease-in-out infinite alternate}
+        @keyframes float{from{transform:translateX(-60px)}to{transform:translateX(60px)}}
+        #end-screen{max-width:28em;padding:2em 1.2em}
+        #final-score{font-size:3.3em;color:var(--accent);letter-spacing:-.06em}
+        #player-name{width:100%;max-width:16em;margin:1.3em 0 .6em}
+        #play-again-btn{display:block;margin:1.2em auto 0}
+        .downloads{gap:.4em;flex-wrap:wrap}
+        .downloads button{padding:.65em .9em}
+        @media(max-width:720px){
+            body{font-size:17px}main{padding:14px}.modes{grid-template-columns:1fr;gap:14px;margin:1.6em 0}
+            .game-mode-btn{display:flex;justify-content:center;gap:1.15em;padding:.65em;font-size:1.42em}
+            .game-mode-btn svg{width:4.3em}
+            header h2{font-size:1.25em}.board{padding:.7em .75em 1em;border-radius:18px}
+            .status{gap:.3em}#problem-display{height:clamp(195px,65vw,340px)}
+            #problem-display text{font-size:32px}
+            #multiple-choice-options{gap:8px}#multiple-choice-options button{font-size:1em;border-radius:10px}
+            #input-answer-area{gap:.5em;font-size:1.08em}input{width:5em}
+            #result-section{flex-direction:column;text-align:center}#next-problem{width:100%}
+            #correct-answer{font-size:1.35em}#difference{font-size:1em}
+            #live-feedback{gap:.4em}#feedback-hint{font-size:1.04em}
         }
-        input[type="number"]::-webkit-inner-spin-button,
-        input[type="number"]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-        input[type="number"] { -moz-appearance: textfield; }
-        .feedback-correct { animation: pulse-green 1s; }
-        .feedback-wrong { animation: shake 0.5s; }
-        @keyframes pulse-green {
-            0%   { transform: scale(1);    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
-            70%  { transform: scale(1.05); box-shadow: 0 0 10px 20px rgba(74, 222, 128, 0); }
-            100% { transform: scale(1);    box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
-        }
-        @keyframes shake {
-            0%, 100%                        { transform: translateX(0); }
-            10%, 30%, 50%, 70%, 90%         { transform: translateX(-10px); }
-            20%, 40%, 60%, 80%              { transform: translateX(10px); }
-        }
-        @keyframes fly-by-slow {
-            0%   { transform: translateX(-150%); }
-            100% { transform: translateX(250%); }
-        }
-        @keyframes fly-by-fast {
-            0%   { transform: translateX(-150%); }
-            100% { transform: translateX(250%); }
-        }
-        .flying-object {
-            animation-iteration-count: infinite;
-            animation-timing-function: linear;
-            position: absolute;
-        }
-        /* Stage Backgrounds */
-        .bg-stage-1     { background-color: #e0f2fe; }
-        .bg-stage-2     { background-color: #ecfdf5; }
-        .bg-stage-3     { background-color: #fefce8; }
-        .bg-stage-bonus { background-image: linear-gradient(to top, #ffdde1, #ee9ca7); }
+        @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+        @media print{body{background:white}main{min-height:auto}.downloads,#play-again-btn,#player-name:placeholder-shown{display:none}#end-screen{box-shadow:none}}
     </style>
 </head>
-<body class="bg-gray-100 flex items-center justify-center min-h-screen">
-
-    <div class="w-full max-w-2xl mx-auto p-4 md:p-6">
-
-        <!-- 메인 메뉴 -->
-        <div id="menu-screen" class="text-center bg-white p-8 rounded-xl shadow-lg">
-            <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">수학 양감 어림 게임</h1>
-            <p class="text-gray-600 mb-8">참고 크기를 보고 정답을 추측해보세요!</p>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <button data-mode="length" class="game-mode-btn bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-lg transition-transform transform hover:scale-105">📏 길이 어림하기</button>
-                <button data-mode="angle"  class="game-mode-btn bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-6 rounded-lg transition-transform transform hover:scale-105">∠ 각도 어림하기</button>
-                <button data-mode="area"   class="game-mode-btn bg-orange-500 hover:bg-orange-600 text-white font-bold py-3 px-6 rounded-lg transition-transform transform hover:scale-105">📐 넓이 어림하기</button>
-            </div>
-            <div role="navigation" aria-label="앱 운영 및 정책" data-apptteul-footer="" style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 0.8em; margin: 0.6rem 0 0; color: #485862; font-size: 0.82rem; line-height: 1.45">
+<body>
+<main>
+    <section id="menu-screen">
+        <h1>수학 <span>양감 어림</span> 게임</h1>
+        <div class="modes">
+            <button class="game-mode-btn" data-mode="length">
+                <svg viewBox="0 0 160 100" aria-hidden="true">
+                    <g transform="rotate(-16 80 50)" fill="currentColor">
+                        <rect x="13" y="27" width="134" height="46" rx="8"/>
+                        <path d="M29 27v22m13-22v12m13-12v12m13-12v12m13-12v22m13-22v12m13-12v12m13-12v12m13-12v22" stroke="white" stroke-width="3"/>
+                    </g>
+                </svg>길이
+            </button>
+            <button class="game-mode-btn" data-mode="angle">
+                <svg viewBox="0 0 160 100" aria-hidden="true">
+                    <path d="M29 83H111A82 82 0 0 0 74 14Z" fill="#b2efdc"/>
+                    <path d="M29 83H138M29 83L76 11" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/>
+                    <path d="M65 83A36 36 0 0 0 49 53" fill="none" stroke="currentColor" stroke-width="4"/>
+                    <circle cx="29" cy="83" r="7" fill="currentColor"/>
+                </svg>각도
+            </button>
+            <button class="game-mode-btn" data-mode="area">
+                <svg viewBox="0 0 160 100" aria-hidden="true">
+                    <rect x="28" y="11" width="104" height="78" rx="6" fill="#ffdfbe"/>
+                    <path d="M28 37h52v26h26v26H28Z" fill="#f68837"/>
+                    <path d="M54 11V89M80 11V89M106 11V89M28 37H132M28 63H132" stroke="white" stroke-width="3"/>
+                    <rect x="28" y="11" width="104" height="78" rx="6" stroke="currentColor" fill="none" stroke-width="4"/>
+                </svg>넓이
+            </button>
+        </div>
+        <div role="navigation" aria-label="앱 운영 및 정책" data-apptteul-footer="" style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 0.8em; margin: 0.6rem 0 0; color: #485862; font-size: 0.82rem; line-height: 1.45">
                 <span><a href="https://apptteul.vercel.app/" target="_blank" rel="noopener noreferrer" style="text-decoration: underline; text-underline-offset: 0.16em; color: inherit; display: inline-block; padding: 0.3em 0">앱뜰</a>의 교육용 앱</span>
                 <a href="https://apptteul.vercel.app/policies/guess-game/privacy" target="_blank" rel="noopener noreferrer" style="text-decoration: underline; text-underline-offset: 0.16em; color: inherit; display: inline-block; padding: 0.3em 0">개인정보 처리방침</a>
                 <a href="https://apptteul.vercel.app/policies/guess-game/terms" target="_blank" rel="noopener noreferrer" style="text-decoration: underline; text-underline-offset: 0.16em; color: inherit; display: inline-block; padding: 0.3em 0">이용약관</a>
             </div>
-        </div>
-
-        <!-- 게임 화면 -->
-        <div id="game-screen" class="hidden">
-            <div class="bg-white p-6 rounded-xl shadow-lg">
-                <div class="flex justify-between items-center mb-4">
-                    <h2 id="game-title" class="text-2xl font-bold text-gray-800"></h2>
-                    <div id="progress-indicator" class="text-lg font-bold text-gray-600"></div>
-                    <button id="back-to-menu" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-2 px-4 rounded-lg">처음으로</button>
-                </div>
-
-                <div id="problem-display"   class="relative w-full h-64 md:h-80 bg-gray-50 rounded-lg mb-4 border flex items-center justify-center gap-4 p-4 overflow-hidden"></div>
-                <div id="reference-display" class="relative overflow-hidden flex justify-center items-end gap-4 h-48 mb-4 p-2 bg-gray-50 rounded-lg border"></div>
-
-                <div class="mt-6">
-                    <!-- 답 입력 영역 -->
-                    <div id="answer-section">
-                        <p class="text-center text-lg text-gray-700 mb-2">물음표(?)의 값은 얼마일까요?</p>
-                        <div id="live-feedback" class="text-center h-12">
-                            <p id="feedback-hint"  class="text-xl font-bold"></p>
-                            <p id="chances-left"   class="text-gray-600"></p>
-                        </div>
-                        <div id="input-answer-area" class="flex items-center justify-center gap-2">
-                            <input type="number" id="guess-input"
-                                class="text-center text-xl font-bold border-2 border-gray-300 rounded-lg w-32 p-2 focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
-                                placeholder="숫자 입력">
-                            <span id="unit-label" class="text-xl font-bold text-gray-600">cm</span>
-                            <button id="submit-guess" class="bg-indigo-500 hover:bg-indigo-600 text-white font-bold py-2 px-6 rounded-lg transition-transform transform hover:scale-105">확인</button>
-                        </div>
-                        <div id="multiple-choice-options" class="grid grid-cols-3 sm:grid-cols-5 gap-2 mt-4"></div>
-                    </div>
-
-                    <!-- 결과 영역 -->
-                    <div id="result-section" class="hidden text-center">
-                        <p id="feedback-message"  class="text-xl font-bold mb-2"></p>
-                        <p id="correct-answer"    class="text-gray-600 mb-4"></p>
-                        <button id="next-problem" class="bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-8 rounded-lg transition-transform transform hover:scale-105">다음 문제</button>
-                    </div>
-                </div>
+    </section>
+    <section id="game-screen" hidden>
+        <header>
+            <h2><button id="back-to-menu" aria-label="처음으로" title="처음으로">←</button><span id="game-title"></span></h2>
+            <div class="status"><span id="progress-indicator"></span><span id="points"></span></div>
+        </header>
+        <div class="track" aria-hidden="true"></div>
+        <div class="board">
+            <div id="problem-display"></div>
+            <div id="answer-section">
+                <div id="live-feedback" aria-live="polite"><span id="feedback-hint"></span><span id="chances-left"></span></div>
+                <form id="input-answer-area">
+                    <input id="guess-input" type="text" aria-label="어림한 값" inputmode="numeric" enterkeyhint="done" placeholder="?" autocomplete="off">
+                    <span id="unit-label"></span>
+                    <button class="main" id="submit-guess">확인</button>
+                </form>
+                <div id="multiple-choice-options"></div>
+            </div>
+            <div id="result-section" hidden>
+                <div role="status"><p id="correct-answer"></p><p id="difference"></p></div>
+                <button id="next-problem" class="main">다음 문제</button>
             </div>
         </div>
-
-        <!-- 종료 화면 -->
-        <div id="end-screen" class="hidden text-center bg-white p-8 rounded-xl shadow-lg">
-            <h1 class="text-3xl md:text-4xl font-bold text-gray-800 mb-2">🎉 게임 종료! 🎉</h1>
-            <p id="final-grade"   class="text-4xl mb-1"></p>
-            <p id="final-score"   class="text-2xl font-bold text-indigo-600 mb-1"></p>
-            <p id="final-correct" class="text-lg text-gray-500 mb-6"></p>
-
-            <!-- 증거 다운로드 안내 및 이름 입력 -->
-            <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-5 mb-6 text-left">
-                <p class="font-bold text-indigo-700 mb-2">📋 점수 제출 방법</p>
-                <p class="text-sm text-indigo-600 mb-1">① 아래 칸에 <strong>본인의 이름</strong>을 적어주세요.</p>
-                
-                <!-- 이름 입력 Input -->
-                <div class="my-3 flex justify-center">
-                    <input type="text" id="player-name" placeholder="이름을 입력하세요" 
-                        class="w-full max-w-xs text-center font-bold text-lg border-2 border-indigo-300 rounded-lg p-2 focus:border-indigo-500 focus:ring focus:ring-indigo-200 focus:outline-none bg-white">
-                </div>
-
-                <p class="text-sm text-indigo-600">② 다운로드된 JPG를 선생님께 <strong>업로드·제출</strong>하면 점수를 받을 수 있어요!</p>
-            </div>
-
-            <div class="flex flex-col sm:flex-row gap-3 justify-center">
-                <button id="download-cert-btn"
-                    class="bg-green-500 hover:bg-green-600 active:scale-95 text-white font-bold py-3 px-6 rounded-lg transition-all transform hover:scale-105 flex items-center justify-center gap-2">
-                    📥 증거 JPG 다운로드
-                </button>
-                <button id="play-again-btn"
-                    class="bg-blue-500 hover:bg-blue-600 text-white font-bold py-3 px-6 rounded-lg transition-transform transform hover:scale-105">
-                    다시하기
-                </button>
-            </div>
+    </section>
+    <section id="end-screen" hidden>
+        <h2 id="end-mode"></h2><p id="final-score"></p><p id="final-correct"></p>
+        <input id="player-name" maxlength="12" autocomplete="off" placeholder="별명 (선택)" aria-label="별명 (선택)">
+        <div class="downloads">
+            <button id="download-cert-btn">JPG 저장</button><button id="png">PNG 저장</button><button id="print">인쇄 · PDF</button>
         </div>
+        <button id="play-again-btn" class="main">다시 하기</button>
+    </section>
+</main>
+<script type="module">
 
-        <!-- 모달 (각도 타이머용) -->
-        <div id="modal" class="hidden fixed inset-0 bg-black bg-opacity-75 flex items-center justify-center z-50 p-4">
-            <div class="bg-white p-8 rounded-lg shadow-xl text-center">
-                <p id="modal-message" class="text-2xl font-bold text-gray-800"></p>
-            </div>
-        </div>
-    </div>
+const $ = id => document.getElementById(id);
+const totalQuestions = 10;
+const names = {length:'길이',angle:'각도',area:'넓이'};
+const units = {length:' cm',angle:'°',area:' cm²'};
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let currentMode, deck, index, score, correctCount, chances, first, ended, timer;
+const question = () => deck[index];
+const format = n => n + units[currentMode];
+const pick = items => items[Math.floor(Math.random()*items.length)];
+const range = (size,step=1) => Array.from({length:size},(_,i)=>(i+1)*step);
+function shuffled(items){
+    const a = items.slice();
+    for(let i=a.length-1;i>0;i--){
+        const j = Math.floor(Math.random()*(i+1));
+        [a[i],a[j]] = [a[j],a[i]];
+    }
+    return a;
+}
+function choices(pool,t,count){
+    return [t,...shuffled(pool.filter(v=>v!==t)).slice(0,count-1)].sort((a,b)=>a-b);
+}
 
-    <script type="module">
-        // ─── DOM 참조 ─────────────────────────────────────────────────────────────
-        const menuScreen          = document.getElementById('menu-screen');
-        const gameScreen          = document.getElementById('game-screen');
-        const endScreen           = document.getElementById('end-screen');
-        const gameTitle           = document.getElementById('game-title');
-        const progressIndicator   = document.getElementById('progress-indicator');
-        const problemDisplay      = document.getElementById('problem-display');
-        const referenceDisplay    = document.getElementById('reference-display');
-        const guessInput          = document.getElementById('guess-input');
-        const unitLabel           = document.getElementById('unit-label');
-        const submitGuessBtn      = document.getElementById('submit-guess');
-        const feedbackMessage     = document.getElementById('feedback-message');
-        const correctAnswerEl     = document.getElementById('correct-answer');
-        const nextProblemBtn      = document.getElementById('next-problem');
-        const answerSection       = document.getElementById('answer-section');
-        const resultSection       = document.getElementById('result-section');
-        const feedbackHint        = document.getElementById('feedback-hint');
-        const chancesLeft         = document.getElementById('chances-left');
-        const finalScoreEl        = document.getElementById('final-score');
-        const finalCorrectEl      = document.getElementById('final-correct');
-        const playAgainBtn        = document.getElementById('play-again-btn');
-        const body                = document.body;
-        const modal               = document.getElementById('modal');
-        const modalMessage        = document.getElementById('modal-message');
-        const inputAnswerArea     = document.getElementById('input-answer-area');
-        const multipleChoiceOptions = document.getElementById('multiple-choice-options');
-
-        // ─── 게임 상태 ────────────────────────────────────────────────────────────
-        // [FIX #8] remainingChances를 startGame에서도 명시적으로 초기화
-        let currentMode = '', correctAnswer = 0;
-        let remainingChances = 3, currentQuestionNumber = 1;
-        let totalQuestions = 10;
-        let score = 0;        // 부분 점수 합계 (최대 30점)
-        let correctCount = 0; // 맞힌 문제 수
-
-        // ─── 게임 시작 ────────────────────────────────────────────────────────────
-        function startGame(mode) {
-            currentMode = mode;
-            currentQuestionNumber = 1;
-            score = 0;
-            correctCount = 0;
-            remainingChances = 3; // [FIX #8] 명시적 초기화
-
-            menuScreen.classList.add('hidden');
-            endScreen.classList.add('hidden');
-            gameScreen.classList.remove('hidden');
-
-            const modeDetails = {
-                length: { title: '📏 길이 어림하기', unit: 'cm' },
-                angle:  { title: '∠ 각도 어림하기',  unit: '°' },
-                area:   { title: '📐 넓이 어림하기',  unit: 'cm²' },
-            };
-            gameTitle.textContent  = modeDetails[mode].title;
-            unitLabel.textContent  = modeDetails[mode].unit;
-
-            // 각도 모드는 항상 객관식
-            if (mode === 'angle') {
-                inputAnswerArea.classList.add('hidden');
-                multipleChoiceOptions.classList.remove('hidden');
-            } else {
-                inputAnswerArea.classList.remove('hidden');
-                multipleChoiceOptions.classList.add('hidden');
-            }
-            loadNextProblem();
+// 한 판에서 같은 답을 되풀이하지 않는다.
+function makeDeck(mode){
+    const used = new Set();
+    function fresh(pool){
+        const t = pick(pool.filter(v=>!used.has(v)));
+        used.add(t);
+        return t;
+    }
+    return range(totalQuestions).map(n=>{
+        if(mode==='length'){
+            const t = fresh(n<=3?range(14).map(v=>v+3):range(20));
+            const refs = n<=3?[pick(range(t-1)),t+pick(range(20-t))]:
+                shuffled(range(20).filter(v=>v!==t)).slice(0,2);
+            return {t, values:shuffled([t,...refs]),vertical:n>3,moving:n>6};
         }
-
-        // ─── 문제 로드 ────────────────────────────────────────────────────────────
-        function loadNextProblem() {
-            if (currentQuestionNumber > totalQuestions) { showEndScreen(); return; }
-
-            updateBackground();
-            progressIndicator.textContent = `문제 ${currentQuestionNumber} / ${totalQuestions}`;
-            remainingChances = 3;
-            resultSection.classList.add('hidden');
-            answerSection.classList.remove('hidden');
-            guessInput.value = '';
-            feedbackHint.textContent  = '';
-            chancesLeft.textContent   = '';
-            feedbackMessage.className = 'text-xl font-bold mb-2';
-
-            const generators = { length: generateLengthProblem, angle: generateAngleProblem, area: generateAreaProblem };
-            const renderers  = { length: renderLengthProblem,   angle: renderAngleProblem,  area: renderAreaProblem  };
-
-            const problem = generators[currentMode]();
-            renderers[currentMode](problem);
-
-            if (guessInput.offsetParent !== null) guessInput.focus();
+        if(mode==='angle'){
+            const pool = n<=4?range(11,15):range(17,10);
+            const t = fresh(pool);
+            return {t,options:choices(pool,t,10),base:n<=4?0:pick([0,15,30,150,180])};
         }
-
-        // ─── 배경 업데이트 ────────────────────────────────────────────────────────
-        function updateBackground() {
-            body.classList.remove('bg-stage-1', 'bg-stage-2', 'bg-stage-3', 'bg-stage-bonus', 'bg-gray-100');
-            if (currentMode !== 'length') { body.classList.add('bg-gray-100'); return; }
-            if      (currentQuestionNumber <= 3)  body.classList.add('bg-stage-1');
-            else if (currentQuestionNumber <= 6)  body.classList.add('bg-stage-2');
-            else if (currentQuestionNumber <= 9)  body.classList.add('bg-stage-3');
-            else if (currentQuestionNumber === 10) body.classList.add('bg-stage-bonus');
-        }
-
-        // ═══════════════════════════════════════════════════════════════════════════
-        // 📏 길이 모드
-        // ═══════════════════════════════════════════════════════════════════════════
-
-        function generateLengthProblem() {
-            const numbers = new Set();
-            const target  = Math.floor(Math.random() * 20) + 1;
-            correctAnswer = target;
-            numbers.add(target);
-            // [FIX #7] Set을 사용하므로 target과 동일한 값은 자동 제외됨
-            while (numbers.size < 3) {
-                numbers.add(Math.floor(Math.random() * 20) + 1);
-            }
-            numbers.delete(target);
-            return { target, refs: Array.from(numbers).sort((a, b) => a - b) };
-        }
-
-        function renderLengthProblem({ target, refs }) {
-            const maxValue = Math.max(target, ...refs);
-            problemDisplay.innerHTML  = '';
-            referenceDisplay.innerHTML = '';
-            problemDisplay.className  = 'relative w-full h-64 md:h-80 bg-gray-50 rounded-lg mb-4 border flex items-end justify-center gap-4 p-4 overflow-hidden';
-            referenceDisplay.style.display = 'flex';
-
-            if (currentQuestionNumber <= 3) {
-                renderLengthStage1({ target, refs, maxValue });
-                referenceDisplay.style.display = 'none';
-            } else {
-                const maxBarPixelHeight = referenceDisplay.clientHeight - 40;
-                const scale = maxBarPixelHeight > 0 ? maxBarPixelHeight / maxValue : 1;
-                problemDisplay.innerHTML = `
-                    <div class="h-full flex flex-col justify-end items-center">
-                        <p class="text-2xl font-bold text-indigo-600 mb-1">?</p>
-                        <div class="bg-indigo-400 rounded" style="width:50px; height:${target * scale}px;"></div>
-                    </div>`;
-                if (currentQuestionNumber <= 6) renderLengthStage2({ refs, scale });
-                else renderLengthStage3({ refs, scale }, currentQuestionNumber === 10);
+        const sides = new Map();
+        for(let a=2;a<=9;a++){
+            for(let b=a;b<=9;b++){
+                if(n<=5?a!==b:a===b||a*b===Math.floor(Math.sqrt(a*b))**2) continue;
+                if(!sides.has(a*b)) sides.set(a*b,[]);
+                sides.get(a*b).push([a,b]);
             }
         }
+        const pool = Array.from(sides.keys());
+        const t = fresh(pool);
+        const refs = shuffled(pool.filter(v=>v!==t)).slice(0,2);
+        const shapes = shuffled([t,...refs]).map(v=>{
+            const [w,h] = shuffled(pick(sides.get(v)));
+            return {v,w,h};
+        });
+        const options = n<=8?choices(pool.filter(v=>!refs.includes(v)),t,6):null;
+        return {t,shapes,options};
+    });
+}
 
-        function renderLengthStage1({ target, refs, maxValue }) {
-            problemDisplay.className = 'relative w-full h-64 md:h-80 bg-gray-50 rounded-lg mb-4 border flex flex-col items-stretch justify-around p-6 overflow-hidden';
-            const items = [
-                { value: target,  isTarget: true  },
-                { value: refs[0], isTarget: false },
-                { value: refs[1], isTarget: false },
-            ].sort(() => Math.random() - 0.5);
-            const maxBarPixelWidth = problemDisplay.clientWidth - 120;
-            const scale = maxBarPixelWidth > 0 ? maxBarPixelWidth / maxValue : 1;
-            problemDisplay.innerHTML = items.map(item => {
-                const label = item.isTarget ? '?' : `${item.value} cm`;
-                const color = item.isTarget ? 'bg-indigo-400' : 'bg-gray-400';
-                return `<div class="flex items-center gap-2">
-                            <p class="w-16 text-lg font-bold text-right">${label}</p>
-                            <div class="${color} rounded" style="height:40px; width:${item.value * scale}px;"></div>
-                        </div>`;
-            }).join('');
+const ink='#4e6580', gray='#a7bacd', accent='var(--accent)';
+function label(x,y,value,primary=false){
+    return '<text x="'+x+'" y="'+y+'" fill="'+ink+'" text-anchor="middle" class="'+(primary?'target':'')+'">'+value+'</text>';
+}
+function rect(x,y,w,h,c,r=0){
+    return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" rx="'+r+'"/>';
+}
+function line(x,y,a,b,c,width=3,dash=''){
+    return '<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+c+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>';
+}
+function number(v){
+    return v===question().t&&!ended?'?':format(v);
+}
+function lengths(q){
+    const compare=ended&&first!==q.t;
+    const k = (q.vertical?235:405)/Math.max(...q.values);
+    return q.values.map((v,i)=>{
+        const target = v===q.t, color = target?accent:gray;
+        const size = k*v, x = i*180+120, y = i*100+40;
+        const mark=target&&compare&&first<=Math.max(...q.values);
+        if(!q.vertical){
+            const end=166+k*first;
+            return label(82,y+27,number(v),target)+rect(166,y,size,36,color,5)+
+                (mark?line(end,y-10,end,y+46,'#c36314',4,'7 4'):'');
         }
-
-        function renderLengthStage2({ refs, scale }) {
-            referenceDisplay.innerHTML = refs.map(ref =>
-                `<div class="h-full flex flex-col justify-end items-center">
-                    <p class="text-lg font-bold text-gray-700 mb-1">${ref} cm</p>
-                    <div class="bg-gray-400 rounded" style="width:50px; height:${ref * scale}px;"></div>
-                </div>`
-            ).join('');
+        const moving=q.moving&&!target&&!ended;
+        const start=moving?'<g class="moving" style="animation-duration:'+(index===9?1.5:4.5)+'s">':'<g>';
+        return start+label(x,279-size,number(v),target)+rect(x-27,295-size,54,size,color,4)+(mark?line(x-39,295-k*first,x+39,295-k*first,'#c36314',4,'7 4'):'')+'</g>';
+    }).join('');
+}
+function anglePath(x,y,r,a,span,c){
+    const pos=(deg,radius)=>[x+radius*Math.cos(deg*Math.PI/180),y-radius*Math.sin(deg*Math.PI/180)];
+    const p=pos(a,r),end=pos(a+span,r);
+    const b=pos(a,r*.39),e=pos(a+span,r*.39);
+    return '<path d="M'+x+' '+y+' L'+b.join(' ')+' A'+r*.39+' '+r*.39+' 0 0 0 '+e.join(' ')+' Z" fill="'+c+'" opacity=".15"/>'+
+        '<path d="M'+b.join(' ')+' A'+r*.39+' '+r*.39+' 0 0 0 '+e.join(' ')+'" fill="none" stroke="'+c+'" stroke-width="3"/>'+
+        line(x,y,...p,c,r>100?7:4)+line(x,y,...end,c,r>100?7:4);
+}
+function angles(q){
+    // 꼭짓점을 중심으로 회전해도 두 변의 길이와 각의 크기는 고정한다.
+    const refs=index<4;
+    const r=refs?132:145;
+    const dirs=[q.base,q.base+q.t].map(a=>a*Math.PI/180);
+    const xx=dirs.map(a=>r*Math.cos(a)), yy=dirs.map(a=>-r*Math.sin(a));
+    const mid=arr=>(Math.min(0,...arr)+Math.max(0,...arr))/2;
+    const x=300-mid(xx),y=(refs?90:139)-mid(yy);
+    let out=anglePath(x,y,r,q.base,q.t,accent);
+    if(ended&&first!==q.t){
+        const a=(q.base+first)*Math.PI/180;
+        const length=Math.min(r,(Math.sin(a)>0?y-4:(refs?169:271)-y)/Math.max(.001,Math.abs(Math.sin(a))));
+        out+=line(x,y,x+length*Math.cos(a),y-length*Math.sin(a),'#c36314',4,'8 6');
+    }
+    if(!refs) return out+label(300,301,number(q.t),true);
+    out+=label(300,205,number(q.t),true);
+    [45,90,135].forEach((v,i)=>{out+=anglePath(89+192*i,273,48,0,v,ink)+label(109+192*i,311,format(v))});
+    return out;
+}
+function areas(q){
+    // 세 도형 모두 같은 단위를 쓴다. 각 칸에 맞춰 따로 확대하지 않는다.
+    const k=Math.min(163/Math.max(...q.shapes.map(s=>s.w)),216/Math.max(...q.shapes.map(s=>s.h)));
+    return q.shapes.map(({v,w,h},i)=>{
+        const center=100+200*i,x=center-k*w/2,y=136-k*h/2;
+        let out=rect(x,y,w*k,h*k,v===q.t?accent:gray);
+        if(ended){
+            for(let a=1;a<w;a++)out+=line(x+a*k,y,x+a*k,y+h*k,'#fff',1.5);
+            for(let b=1;b<h;b++)out+=line(x,y+b*k,x+w*k,y+b*k,'#fff',1.5);
         }
+        return out+label(center,289,number(v),v===q.t);
+    }).join('');
+}
+function draw(){
+    const q=question();
+    const content=({length:lengths,angle:angles,area:areas})[currentMode](q);
+    $('problem-display').innerHTML='<svg role="img" aria-label="'+names[currentMode]+' 어림 그림" viewBox="0 0 600 330">'+content+'</svg>';
+}
 
-        function renderLengthStage3({ refs, scale }, isBonus) {
-            const duration      = isBonus ? '1.5s' : '5s';
-            const animationName = isBonus ? 'fly-by-fast' : 'fly-by-slow';
-            referenceDisplay.innerHTML = refs.map((ref, i) =>
-                `<div class="flying-object flex flex-col items-center"
-                      style="animation-name:${animationName}; animation-duration:${duration}; animation-delay:${i * 1.5}s;">
-                    <p class="text-lg font-bold text-gray-700 mb-1">${ref} cm</p>
-                    <div class="bg-gray-400 rounded" style="width:50px; height:${ref * scale}px;"></div>
-                </div>`
-            ).join('');
+function screen(id){
+    clearTimeout(timer);
+    for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==id;
+}
+function startGame(mode){
+    currentMode=mode;
+    document.body.dataset.game=mode;
+    deck=makeDeck(mode);
+    index=score=correctCount=0;
+    $('game-title').textContent=names[mode];
+    $('unit-label').textContent=units[mode];
+    screen('game-screen');
+    loadNextProblem();
+}
+function hint(text){
+    $('feedback-hint').textContent=text;
+    $('chances-left').textContent='●'.repeat(chances)+'○'.repeat(3-chances);
+    $('chances-left').setAttribute('aria-label','남은 기회 '+chances+'번');
+}
+function loadNextProblem(){
+    clearTimeout(timer);
+    const q=question();
+    if(!q){showEndScreen();return}
+    chances=3;
+    first=null;
+    ended=false;
+    $('points').textContent=score+'점';
+    $('progress-indicator').textContent=(index+1)+' / '+totalQuestions;
+    document.querySelector('.track').innerHTML=range(totalQuestions).map(n=>'<i class="'+(n<=index?'past':n===index+1?'current':'')+'"></i>').join('');
+    $('answer-section').hidden=false;
+    $('result-section').hidden=true;
+    $('input-answer-area').hidden=!!q.options;
+    $('guess-input').value='';
+    const list=$('multiple-choice-options');
+    list.hidden=!q.options;
+    list.inert=false;
+    list.replaceChildren();
+    if(q.options){
+        list.classList.toggle('six',q.options.length===6);
+        q.options.forEach(n=>{
+            const b=document.createElement('button');
+            b.textContent=format(n);
+            b.dataset.value=n;
+            b.onclick=()=>handleGuess(n,b);
+            list.append(b);
+        });
+    }
+    hint(({length:'몇 cm일까요?',angle:'몇 도일까요?',area:'몇 cm²일까요?'})[currentMode]);
+    draw();
+    if(!q.options){
+        $('guess-input').focus({preventScroll:true});
+    }else if(currentMode==='angle'&&index>=8&&!reduced.matches){
+        // 마지막 두 문제의 짧은 관찰은 준비 후 시작하고 다시 볼 수 있다.
+        const showBriefly=()=>{
+            list.inert=false;
+            draw();
+            timer=setTimeout(()=>{
+                if(!ended)replay('다시 보기');
+            },index===9?500:1000);
+        };
+        function replay(text){
+            const button=document.createElement('button');
+            button.textContent=text;
+            button.onclick=showBriefly;
+            $('problem-display').replaceChildren(button);
+            button.focus({preventScroll:true});
         }
+        replay(index===9?'0.5초 보기':'1초 보기');
+        list.inert=true;
 
-        // ═══════════════════════════════════════════════════════════════════════════
-        // ∠ 각도 모드
-        // ═══════════════════════════════════════════════════════════════════════════
-
-        function generateAngleProblem() {
-            const target = (Math.floor(Math.random() * 11) + 1) * 15; // 15° ~ 165°
-            correctAnswer = target;
-            const options = new Set([target]);
-            while (options.size < 10) {
-                options.add((Math.floor(Math.random() * 11) + 1) * 15);
-            }
-            return { target, refs: [45, 90, 135], options: Array.from(options).sort((a, b) => a - b) };
+    }else list.firstElementChild.focus({preventScroll:true});
+}
+function handleGuess(value,button){
+    if(ended||!question()||button?.disabled)return;
+    const t=question().t;
+    first??=value;
+    if(value!==t){
+        if(button)button.disabled=true;
+        chances--;
+        if(chances){
+            hint(value<t?'조금 더 크게 ↑':'조금 더 작게 ↓');
+            if(!button){$('guess-input').value='';$('guess-input').focus()}
+            return;
         }
+    }else{
+        score+=chances;
+        correctCount++;
+    }
+    ended=true;
+    clearTimeout(timer);
+    draw();
+    $('points').textContent=score+'점';
+    $('answer-section').hidden=true;
+    $('result-section').hidden=false;
+    $('correct-answer').textContent=(first===t?'딱 맞아요!  ':'정답  ')+format(t)+(chances?'   +'+chances+'점':'');
+    const delta=first-t;
+    const word=({length:['짧아요','길어요'],angle:['작아요','커요'],area:['좁아요','넓어요']})[currentMode][Number(delta>0)];
+    $('difference').textContent=delta?'첫 어림 '+format(first)+' · '+format(Math.abs(delta))+' '+word:'';
+    $('next-problem').textContent=index===totalQuestions-1?'결과 보기':'다음 문제';
+    $('next-problem').focus({preventScroll:true});
+}
+function showEndScreen(){
+    screen('end-screen');
+    $('end-mode').textContent=names[currentMode]+' 어림하기';
+    $('final-score').textContent=score+' / 30점';
+    $('final-correct').textContent='정답 '+correctCount+' / '+totalQuestions;
+    $('player-name').value='';
+}
+function menu(){
+    screen('menu-screen');
+    document.body.removeAttribute('data-game');
+}
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>startGame(b.dataset.mode));
+$('input-answer-area').onsubmit=e=>{
+    e.preventDefault();
+    const raw=$('guess-input').value.trim(),max=currentMode==='length'?20:81;
+    if(!/^[0-9]+$/.test(raw)||+raw<1||+raw>max){
+        hint('1~'+max+' 사이의 수를 써요');
+        $('guess-input').select();
+        return;
+    }
+    handleGuess(+raw);
+};
+$('next-problem').onclick=()=>{if(ended){index++;loadNextProblem()}};
+$('play-again-btn').onclick=$('back-to-menu').onclick=menu;
+$('download-cert-btn').onclick=()=>generateCertificate('jpg');
+$('png').onclick=()=>generateCertificate('png');
+$('print').onclick=()=>window.print();
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.repeat)e.preventDefault()});
 
-        function renderAngleProblem({ target, refs, options }) {
-            problemDisplay.innerHTML = '';
-            referenceDisplay.innerHTML = '';
-            multipleChoiceOptions.innerHTML = '';
-            referenceDisplay.style.display = 'none';
-            answerSection.classList.remove('hidden');
-            problemDisplay.className = 'relative w-full h-64 md:h-80 bg-gray-50 rounded-lg mb-4 border flex items-center justify-center gap-4 p-4 overflow-hidden';
-
-            const renderProblemAngle = () => {
-                problemDisplay.innerHTML = createAngleDiv(target, 120, true);
-            };
-
-            if (currentQuestionNumber <= 4) {
-                // 참고 각도 표시
-                problemDisplay.className = 'relative w-full h-48 bg-gray-50 rounded-lg mb-4 border flex items-center justify-center gap-4 p-4 overflow-hidden';
-                referenceDisplay.style.display = 'flex';
-                referenceDisplay.className = 'relative flex justify-center items-center gap-4 h-32 mb-4 p-2 bg-gray-50 rounded-lg border';
-                referenceDisplay.innerHTML = refs.map(ref => createAngleDiv(ref, 60, false)).join('');
-                renderProblemAngle();
-            } else if (currentQuestionNumber <= 8) {
-                renderProblemAngle();
-            } else if (currentQuestionNumber === 9) {
-                // [FIX #5] 메시지: "잠시 뒤 각도가 1초 동안 보입니다"
-                showTimedAngle(1000, '준비되면 각도가 1초 동안 보입니다!', renderProblemAngle);
-            } else if (currentQuestionNumber === 10) {
-                showTimedAngle(500, '준비되면 각도가 0.5초 동안 보입니다!', renderProblemAngle);
-            }
-
-            // 객관식 버튼 생성
-            options.forEach(option => {
-                const button = document.createElement('button');
-                button.className = 'bg-gray-200 hover:bg-indigo-200 text-gray-800 font-bold py-2 px-4 rounded-lg transition';
-                button.textContent  = `${option}°`;
-                button.dataset.value = option;
-                multipleChoiceOptions.appendChild(button);
-            });
-        }
-
-        // [FIX #5] 타이머 메시지 명확화
-        function showTimedAngle(duration, message, renderFn) {
-            answerSection.classList.add('hidden');
-            modalMessage.textContent = message;
-            modal.classList.remove('hidden');
-            setTimeout(() => {
-                modal.classList.add('hidden');
-                renderFn();
-                answerSection.classList.remove('hidden');
-                setTimeout(() => {
-                    problemDisplay.innerHTML = '<p class="text-2xl text-gray-400">사라짐!</p>';
-                }, duration);
-            }, 2000);
-        }
-
-        function createAngleDiv(angle, size, isTarget) {
-            const label     = isTarget ? '?' : `${angle}°`;
-            const color     = isTarget ? 'bg-indigo-500' : 'bg-gray-500';
-            const textColor = isTarget ? 'text-indigo-600' : 'text-gray-700';
-            return `<div class="flex flex-col items-center justify-center p-2">
-                        <div class="relative" style="width:${size}px; height:${size}px;">
-                            <div class="absolute top-1/2 left-0 w-1/2 h-1 bg-gray-500" style="transform-origin:right center;"></div>
-                            <div class="absolute top-1/2 left-0 w-1/2 h-1 ${color}" style="transform:rotate(${-angle}deg); transform-origin:right center;"></div>
-                        </div>
-                        <p class="mt-2 text-lg font-bold ${textColor}">${label}</p>
-                    </div>`;
-        }
-
-        // ═══════════════════════════════════════════════════════════════════════════
-        // 📐 넓이 모드
-        // ═══════════════════════════════════════════════════════════════════════════
-
-        // [FIX #6] reverse() 원본 배열 변경 방지
-        function findFactors(num) {
-            if (num === 0) return [0, 0];
-            let bestFactors = [1, num];
-            for (let i = Math.floor(Math.sqrt(num)); i >= 1; i--) {
-                if (num % i === 0) {
-                    bestFactors = [i, num / i];
-                    break;
-                }
-            }
-            // 원본을 복사한 뒤 reverse() 적용
-            return Math.random() > 0.5 ? [bestFactors[1], bestFactors[0]] : bestFactors;
-        }
-
-        function generateAreaProblem() {
-            let options = null;
-            if (currentQuestionNumber <= 8) {
-                options = new Set();
-            }
-
-            if (currentQuestionNumber <= 5) {
-                // Stage 1: 완전제곱수 (객관식)
-                const perfectSquares = [1, 4, 9, 16, 25, 36, 49, 64, 81, 100];
-                const numbers = new Set();
-                const target  = perfectSquares[Math.floor(Math.random() * perfectSquares.length)];
-                correctAnswer = target;
-                numbers.add(target);
-                options.add(target);
-
-                while (numbers.size < 3) {
-                    numbers.add(perfectSquares[Math.floor(Math.random() * perfectSquares.length)]);
-                }
-                while (options.size < 6) {
-                    options.add(perfectSquares[Math.floor(Math.random() * perfectSquares.length)]);
-                }
-                numbers.delete(target);
-                return { target, refs: Array.from(numbers), shape: 'square', options: Array.from(options).sort((a, b) => a - b) };
-
-            } else {
-                // Stage 2: 직사각형 (6-8번 객관식 / 9-10번 자유입력)
-                const createGoodRectangleArea = () => {
-                    const f1 = Math.floor(Math.random() * 9) + 2; // 2~10
-                    const f2 = Math.floor(Math.random() * 9) + 2;
-                    return f1 * f2;
-                };
-
-                const numbers = new Set();
-                const target  = createGoodRectangleArea();
-                correctAnswer = target;
-                numbers.add(target);
-                if (options) options.add(target);
-
-                while (numbers.size < 3) {
-                    numbers.add(createGoodRectangleArea());
-                }
-
-                // [FIX #3] 무한루프 방지: 최대 시도 횟수 제한
-                if (options) {
-                    let attempts = 0;
-                    const maxAttempts = 200;
-                    while (options.size < 6 && attempts < maxAttempts) {
-                        // target ±15 범위에서 다양한 옵션 생성
-                        const offset = Math.floor(Math.random() * 31) - 15;
-                        const option = Math.max(4, target + offset);
-                        options.add(option);
-                        attempts++;
-                    }
-                    // 그래도 부족하면 인접한 값으로 강제 채움
-                    let extra = 4;
-                    while (options.size < 6) {
-                        options.add(target + extra);
-                        extra += 2;
-                    }
-                }
-
-                numbers.delete(target);
-                return {
-                    target,
-                    refs: Array.from(numbers),
-                    shape: 'rectangle',
-                    options: options ? Array.from(options).sort((a, b) => a - b) : null,
-                };
-            }
-        }
-
-        function renderAreaProblem({ target, refs, shape, options }) {
-            // 문제 도형과 참고 도형을 각 영역 기준으로 독립적으로 크기 계산
-            const PROBLEM_H = 256; // h-64 = 256px
-            const REF_H     = 192; // h-48 = 192px
-
-            // 문제 도형: target 하나만 문제 영역에 꼭 맞게
-            const targetDims = (shape === 'square')
-                ? [Math.sqrt(target), Math.sqrt(target)]
-                : findFactors(target);
-            const targetMaxDim = Math.max(targetDims[0], targetDims[1]);
-            const problemScale = targetMaxDim > 0 ? (PROBLEM_H - 60) / targetMaxDim : 1;
-
-            // 참고 도형: refs 중 가장 큰 것 기준으로 참고 영역에 맞게
-            let refMaxDim = 0;
-            refs.forEach(area => {
-                const dims = (shape === 'square')
-                    ? [Math.sqrt(area), Math.sqrt(area)]
-                    : findFactors(area);
-                refMaxDim = Math.max(refMaxDim, dims[0], dims[1]);
-            });
-            const refScale = refMaxDim > 0 ? (REF_H - 40) / refMaxDim : 1;
-
-            problemDisplay.innerHTML = createAreaShape(target, problemScale, true, shape);
-            referenceDisplay.className = 'relative flex justify-center items-center gap-4 h-48 mb-4 p-2 bg-gray-50 rounded-lg border';
-            referenceDisplay.innerHTML = refs.map(ref => createAreaShape(ref, refScale, false, shape)).join('');
-
-            multipleChoiceOptions.innerHTML = '';
-            if (options) {
-                inputAnswerArea.classList.add('hidden');
-                multipleChoiceOptions.classList.remove('hidden');
-                options.forEach(option => {
-                    const button = document.createElement('button');
-                    button.className     = 'bg-gray-200 hover:bg-indigo-200 text-gray-800 font-bold py-2 px-4 rounded-lg transition';
-                    button.textContent   = `${option} cm²`;
-                    button.dataset.value = option;
-                    multipleChoiceOptions.appendChild(button);
-                });
-            } else {
-                inputAnswerArea.classList.remove('hidden');
-                multipleChoiceOptions.classList.add('hidden');
-            }
-        }
-
-        function createAreaShape(area, scale, isTarget, shape) {
-            let width, height;
-            if (shape === 'square') {
-                const side = Math.sqrt(area);
-                width = side; height = side;
-            } else {
-                const factors = findFactors(area);
-                width = factors[0]; height = factors[1];
-            }
-            const scaledWidth  = width  * scale;
-            const scaledHeight = height * scale;
-            const label     = isTarget ? '?' : `${area} cm²`;
-            const color     = isTarget ? 'bg-orange-400' : 'bg-gray-400';
-            const textColor = isTarget ? 'text-orange-600' : 'text-gray-700';
-            return `<div class="flex flex-col items-center justify-center">
-                        <div class="${color} flex items-center justify-center rounded" style="width:${scaledWidth}px; height:${scaledHeight}px;">
-                            ${isTarget ? '<span class="text-4xl font-bold text-white">?</span>' : ''}
-                        </div>
-                        <p class="mt-2 text-lg font-bold ${textColor}">${label}</p>
-                    </div>`;
-        }
-
-        // ═══════════════════════════════════════════════════════════════════════════
-        // 핵심 게임 로직
-        // ═══════════════════════════════════════════════════════════════════════════
-
-        // [FIX #1] 부분 점수 시스템: 첫 시도=3점, 두 번째=2점, 세 번째=1점
-        // [FIX #2] 객관식 모드에서는 UP/DOWN 힌트 대신 간단한 오답 메시지 표시
-        function handleGuess(guess, targetButton = null) {
-            if (guess === correctAnswer) {
-                // 남은 기회 = 현재 시도 시점의 기회 수 → 그게 점수
-                score += remainingChances;
-                correctCount++;
-
-                const perfectMsg = remainingChances === 3 ? '🎉 완벽해요! 첫 번째 정답! 🎉' : '🎉 정답입니다! 🎉';
-                feedbackMessage.textContent = perfectMsg;
-                feedbackMessage.className  += ' text-green-500 feedback-correct';
-                correctAnswerEl.textContent = `정답은 ${correctAnswer}${unitLabel.textContent} 입니다.`;
-                showResultAndNextButton();
-                return;
-            }
-
-            remainingChances--;
-
-            // 객관식 버튼 비활성화
-            if (targetButton) {
-                targetButton.disabled = true;
-                targetButton.classList.remove('hover:bg-indigo-200');
-                targetButton.classList.add('bg-red-200', 'cursor-not-allowed');
-            }
-            guessInput.value = '';
-
-            if (remainingChances > 0) {
-                // [FIX #2] 객관식 여부 판별
-                const isMultipleChoice = !multipleChoiceOptions.classList.contains('hidden')
-                                      && multipleChoiceOptions.children.length > 0;
-                let hint;
-                if (isMultipleChoice) {
-                    hint = '틀렸어요! 다시 골라보세요. 🤔';
-                } else {
-                    hint = guess > correctAnswer ? '조금 더 작아요! (DOWN) 🤔' : '조금 더 커요! (UP) 🤔';
-                }
-                feedbackHint.textContent  = hint;
-                feedbackHint.className    = 'text-xl font-bold text-red-500 feedback-wrong';
-                chancesLeft.textContent   = `${remainingChances}번의 기회가 남았습니다.`;
-                setTimeout(() => { feedbackHint.className = 'text-xl font-bold text-red-500'; }, 500);
-            } else {
-                feedbackMessage.textContent = '아쉽네요! 기회를 모두 사용했어요.';
-                feedbackMessage.className  += ' text-red-500';
-                correctAnswerEl.textContent = `정답은 ${correctAnswer}${unitLabel.textContent} 입니다.`;
-                showResultAndNextButton();
-            }
-        }
-
-        function showResultAndNextButton() {
-            answerSection.classList.add('hidden');
-            resultSection.classList.remove('hidden');
-        }
-
-        function showEndScreen() {
-            gameScreen.classList.add('hidden');
-            endScreen.classList.remove('hidden');
-            body.className = 'bg-gray-100 flex items-center justify-center min-h-screen';
-
-            const maxScore = totalQuestions * 3;
-            const pct = score / maxScore;
-            let gradeEmoji, gradeText;
-            if      (pct >= 0.9) { gradeEmoji = '🌟🌟🌟'; gradeText = '완벽!'; }
-            else if (pct >= 0.7) { gradeEmoji = '⭐⭐';   gradeText = '우수!'; }
-            else if (pct >= 0.5) { gradeEmoji = '⭐';     gradeText = '좋아요!'; }
-            else                 { gradeEmoji = '💪';     gradeText = '도전!'; }
-
-            document.getElementById('final-grade').textContent   = gradeEmoji;
-            finalScoreEl.textContent   = `${score} / ${maxScore}점  (${gradeText})`;
-            finalCorrectEl.textContent = `정답 수: ${correctCount} / ${totalQuestions} 문제`;
-        }
-
-        // ─── 증거 JPG 생성 및 다운로드 ───────────────────────────────────────────
-        async function generateCertificate() {
+        async function generateCertificate(ext) {
             const nameInput = document.getElementById('player-name');
-            const playerName = nameInput.value.trim() || '무명 참가자';
+            const playerName = nameInput.value.trim() || '참가자';
 
             try { await document.fonts.load('bold 32px "Noto Sans KR"'); } catch(e) {}
 
@@ -705,10 +486,10 @@
             ctx.fillStyle = 'white';
             ctx.font = 'bold 26px "Noto Sans KR", sans-serif';
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText('수학 양감 어림 게임  |  완료 증명서', W / 2, cy + 38);
+            ctx.fillText('수학 양감 어림 게임  |  활동 기록', W / 2, cy + 38);
 
             // ── 모드명 ──
-            const modeNames = { length: '📏 길이 어림하기', angle: '∠ 각도 어림하기', area: '📐 넓이 어림하기' };
+            const modeNames = { length: '길이 어림하기', angle: '각도 어림하기', area: '넓이 어림하기' };
             ctx.fillStyle = c1;
             ctx.font = 'bold 28px "Noto Sans KR", sans-serif';
             ctx.fillText(modeNames[currentMode], W / 2, cy + 115);
@@ -722,7 +503,7 @@
             const maxScore = totalQuestions * 3;
             const pct = score / maxScore;
             let gradeEmoji, gradeText;
-            if      (pct >= 0.9) { gradeEmoji = '★★★'; gradeText = '완벽!'; }
+            if      (pct >= 0.9) { gradeEmoji = '★★★'; gradeText = '아주 좋아요!'; }
             else if (pct >= 0.7) { gradeEmoji = '★★';  gradeText = '우수!'; }
             else if (pct >= 0.5) { gradeEmoji = '★';   gradeText = '좋아요!'; }
             else                 { gradeEmoji = '◆';   gradeText = '도전!'; }
@@ -740,7 +521,7 @@
             ctx.font = '20px "Noto Sans KR", sans-serif';
             ctx.fillText(`( 만점 ${maxScore}점 )`, W / 2, cy + 318);
 
-            // ── 정외 수 ──
+            // ── 정답 수 ──
             ctx.fillStyle = '#374151';
             ctx.font = '24px "Noto Sans KR", sans-serif';
             ctx.fillText(`정답  ${correctCount} / ${totalQuestions} 문제  ·  ${gradeText}`, W / 2, cy + 355);
@@ -759,8 +540,8 @@
             // ── 다운로드 ──
             const safeTs = ts.replace(/[\s:]/g, '-');
             const link = document.createElement('a');
-            link.download = `수학양감_${playerName}_${safeTs}.jpg`;
-            link.href = canvas.toDataURL('image/jpeg', 0.95);
+            link.download = `수학양감_${playerName}_${safeTs}.${ext}`;
+            link.href = canvas.toDataURL(ext === 'png' ? 'image/png' : 'image/jpeg', 0.95);
             link.click();
         }
 
@@ -778,49 +559,6 @@
             ctx.closePath();
         }
 
-        // ─── 이벤트 리스너 ────────────────────────────────────────────────────────
-        document.querySelectorAll('.game-mode-btn').forEach(btn =>
-            btn.addEventListener('click', () => startGame(btn.dataset.mode))
-        );
-
-        document.getElementById('download-cert-btn').addEventListener('click', generateCertificate);
-
-        document.getElementById('back-to-menu').addEventListener('click', () => {
-            gameScreen.classList.add('hidden');
-            endScreen.classList.add('hidden');
-            menuScreen.classList.remove('hidden');
-            body.className = 'bg-gray-100 flex items-center justify-center min-h-screen';
-        });
-
-        playAgainBtn.addEventListener('click', () => {
-            endScreen.classList.add('hidden');
-            menuScreen.classList.remove('hidden');
-            body.className = 'bg-gray-100 flex items-center justify-center min-h-screen';
-        });
-
-        submitGuessBtn.addEventListener('click', () => {
-            const userGuess = parseInt(guessInput.value, 10);
-            if (!isNaN(userGuess) && userGuess > 0) handleGuess(userGuess);
-        });
-
-        guessInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                const userGuess = parseInt(guessInput.value, 10);
-                if (!isNaN(userGuess) && userGuess > 0) handleGuess(userGuess);
-            }
-        });
-
-        multipleChoiceOptions.addEventListener('click', (e) => {
-            if (e.target.tagName === 'BUTTON' && !e.target.disabled) {
-                const userGuess = parseInt(e.target.dataset.value, 10);
-                handleGuess(userGuess, e.target);
-            }
-        });
-
-        nextProblemBtn.addEventListener('click', () => {
-            currentQuestionNumber++;
-            loadNextProblem();
-        });
-    </script>
+</script>
 </body>
 </html>
